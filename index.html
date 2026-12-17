@@ -253,44 +253,17 @@ tr:hover td{background:var(--surface2)}
     <h1>نظام تقييم المراسلين</h1>
     <p>ديوان FM — قسم الأخبار</p>
     <div id="authError" class="error-msg"></div>
-    <div class="auth-tabs">
-      <button class="auth-tab active" onclick="switchAuthTab('login')">تسجيل الدخول</button>
-      <button class="auth-tab" onclick="switchAuthTab('register')">حساب جديد</button>
-    </div>
     <div id="loginForm">
+      <p style="color:var(--muted);font-size:.85rem;line-height:1.8;margin-bottom:16px">ادخل بالاسم وكلمة السر اللذين منحتهما لك الإدارة. لا توجد حاجة لإنشاء حساب جديد.</p>
       <div class="form-group">
-        <label>الاسم الكامل أو البريد الإلكتروني</label>
-        <input type="text" id="loginName" placeholder="اكتب اسمك الكامل أو souissi2025@gmail.com" autocomplete="username">
+        <label>الاسم الكامل</label>
+        <input type="text" id="loginName" placeholder="اكتب اسمك الكامل كما أعطته لك الإدارة" autocomplete="username">
       </div>
       <div class="form-group">
         <label>كلمة السر</label>
         <input type="password" id="loginPassword" placeholder="كلمة السر" autocomplete="current-password">
       </div>
       <button class="btn btn-primary" onclick="doLogin()">دخول</button>
-    </div>
-    <div id="registerForm" style="display:none">
-      <div class="form-group">
-        <label>الاسم الكامل</label>
-        <input type="text" id="regName" placeholder="اكتب اسمك الكامل">
-      </div>
-      <div class="form-group">
-        <label>كلمة السر</label>
-        <input type="password" id="regPassword" placeholder="كلمة السر">
-      </div>
-      <div class="form-group">
-        <label>نوع الحساب</label>
-        <select id="regRole" style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Cairo',sans-serif;background:var(--surface);color:var(--text)">
-          <option value="reporter">مراسل</option>
-          <option value="journalist">صحفي</option>
-          <option value="admin">إدارة</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>كود التسجيل الخاص بالدور</label>
-        <input type="text" id="regCode" placeholder="أدخل الكود الذي منحته لك الإدارة" autocomplete="off">
-        <p style="color:var(--muted);font-size:.75rem;margin-top:7px;line-height:1.7">يجب أن يطابق الكود نوع الحساب المختار. لا تحتاج إلى بريد إلكتروني.</p>
-      </div>
-      <button class="btn btn-primary" onclick="doRegister()">إنشاء الحساب</button>
     </div>
   </div>
 </div>
@@ -521,17 +494,26 @@ tr:hover td{background:var(--surface2)}
         <div class="reporters-manage-list" id="reportersManageList"></div>
       </div>
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">🔑 أكواد تسجيل الحسابات</div>
+        <div class="card-header"><div class="card-title">🔑 إنشاء أو تجديد دخول المراسل</div></div>
+        <p style="color:var(--muted);font-size:.82rem;line-height:1.8;margin-bottom:14px">اختر المراسل وحدّد له كلمة سر مؤقتة، ثم أعطه اسمه وكلمة السر على الخاص. يدخل مباشرة من دون «حساب جديد» أو كود تسجيل، ويستطيع تغيير كلمة السر بعد الدخول. إذا كان له حساب قديم، يُستبدل دخوله وتُوقف كلمة السر القديمة من دون حذف تقييماته.</p>
+        <div class="form-group">
+          <label>المراسل أو المقيّم المعتمد</label>
+          <select id="provisionAccountSelect" style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Cairo',sans-serif;background:var(--surface);color:var(--text)"></select>
         </div>
-        <div style="display:flex;align-items:center;gap:12px">
-          <input type="text" id="joinCodeDisplay" readonly style="flex:1;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:1.1rem;color:var(--primary)">
-          <button class="btn btn-secondary" onclick="copyJoinCode()" style="white-space:nowrap">📋 نسخ</button>
+        <div class="form-group">
+          <label>كلمة السر المؤقتة</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input type="text" id="provisionPassword" placeholder="6 أحرف أو أرقام على الأقل" autocomplete="off" style="flex:1;min-width:220px">
+            <button class="btn btn-secondary" onclick="generateProvisionPassword()" style="width:auto">توليد كلمة سر</button>
+          </div>
         </div>
-        <p style="color:var(--muted);font-size:0.82rem;margin-top:8px">امنح كل مستخدم الكود المناسب لدوره عند إنشاء الحساب.</p>
+        <button class="btn btn-primary" onclick="provisionAccount()" style="width:auto;padding:10px 20px">إنشاء / تجديد الدخول</button>
+        <div id="provisionStatus" style="font-size:.85rem;color:var(--muted);line-height:1.8;margin-top:12px"></div>
       </div>
       <div class="card">
         <div class="card-header"><div class="card-title">👤 المستخدمون المسجلون</div></div>
+        <p style="color:var(--muted);font-size:.82rem;line-height:1.8;margin-bottom:12px">حسابات الصحفيين موقوفة حالياً، باستثناء جيهان اللغماري ومهدي بن عمر. الإيقاف قابل للتراجع ولا يحذف التقييمات السابقة.</p>
+        <button class="btn btn-danger" onclick="disableJournalistAccounts()" style="width:auto;padding:8px 16px;margin-bottom:14px">إيقاف حسابات الصحفيين غير المستثنين</button>
         <div id="usersList"></div>
       </div>
 
@@ -548,7 +530,7 @@ tr:hover td{background:var(--surface2)}
             <button class="btn btn-danger" onclick="exportAdminMonthlyEvaluationsPDF()" style="width:auto;padding:8px 14px">📄 حفظ ملف التقييم المفصل</button>
           </div>
         </div>
-        <p style="color:var(--muted);font-size:.82rem;line-height:1.8;margin-bottom:12px">يتضمن الملف كل مراسل، وكل صحفي قام بتقييمه، والنتيجة النهائية، وعلامات المعايير والتعليلات. الملف المفصل متاح لحسابات الإدارة فقط.</p>
+        <p style="color:var(--muted);font-size:.82rem;line-height:1.8;margin-bottom:12px">يتضمن الملف كل مراسل، وكل مقيّم قام بتقييمه، والنتيجة النهائية، وعلامات المعايير والتعليلات. الملف المفصل متاح لحسابات الإدارة فقط.</p>
         <div id="adminEvaluationReportStatus" style="font-size:.82rem;color:var(--muted)">اختر الشهر ثم اضغط «حفظ ملف التقييم المفصل» لإنشاء الملف.</div>
       </div>
 
@@ -632,8 +614,8 @@ window.TUNISIA_MAP_VIEWBOX = {width:720,height:880};
 
 </script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, deleteField, collection, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // ========== FIREBASE CONFIG ==========
@@ -647,12 +629,21 @@ const firebaseConfig = {
   appId: "1:371357281616:web:cac0e7cd3cd2ef9ce81055"
 };
 
-const REGISTRATION_CODES = {
-  reporter: "codiwanfm2026",
-  journalist: "jourdiwanfm2026",
-  admin: "admindiwanfm2026"
-};
+// لا يوجد تسجيل ذاتي: الإدارة تنشئ الدخول وتمنح الاسم وكلمة السر المؤقتة.
+// لإعادة الصحفيين لاحقاً اجعل JOURNALIST_ACCOUNTS_ENABLED = true وأعد تفعيل حساباتهم.
+const JOURNALIST_ACCOUNTS_ENABLED = false;
+const APPROVED_EVALUATOR_NAMES = ["جيهان اللغماري", "مهدي بن عمر"];
 const OWNER_EMAIL = "souissi2025@gmail.com";
+function normalizePersonName(name){
+  return String(name || "").trim().normalize("NFKC").replace(/\s+/g," ");
+}
+function isApprovedEvaluatorName(name){
+  const normalized = normalizePersonName(name);
+  return APPROVED_EVALUATOR_NAMES.some(item => normalizePersonName(item) === normalized);
+}
+function isJournalistAccountAllowed(userData){
+  return JOURNALIST_ACCOUNTS_ENABLED || isApprovedEvaluatorName(userData?.name || userData?.username);
+}
 
 // ========== CRITERIA ==========
 const CRITERIA = [
@@ -697,14 +688,12 @@ let currentUser = null;
 let currentUserData = null;
 let selectedReporterId = null;
 let currentRole = null;
-let isRegistering = false;
 let scores = {};
 let justifications = {};
 
 // ========== AUTH STATE ==========
 onAuthStateChanged(auth, async user => {
   if(user){
-    if(isRegistering) return;
     currentUser = user;
     const snap = await getDoc(doc(db,"users",user.uid));
     const isOwner = (user.email || "").toLowerCase() === OWNER_EMAIL;
@@ -722,6 +711,14 @@ onAuthStateChanged(auth, async user => {
       if(!snap.exists() || snap.data()?.role !== "admin" || snap.data()?.protectedOwner !== true){
         await setDoc(doc(db,"users",user.uid), {...currentUserData, createdAt:serverTimestamp()}, {merge:true});
       }
+    } else if(snap.exists() && ["deleted","disabled"].includes(snap.data()?.accountStatus)){
+      await signOut(auth);
+      showAuthError("هذا الحساب موقوف حالياً. تواصل مع الإدارة إذا كنت تعتقد أن الإيقاف بالخطأ.");
+      return;
+    } else if(snap.exists() && normalizeRole(snap.data()?.role) === "journalist" && !isJournalistAccountAllowed(snap.data())){
+      await signOut(auth);
+      showAuthError("حسابات الصحفيين موقوفة حالياً، والمنصة مخصصة للمراسلين والإدارة والمقيّمين المعتمدين.");
+      return;
     } else if(snap.exists() && snap.data()?.accountStatus === "deleted"){
       // الحساب القديم المفسوخ لا يوقف الدخول؛ doLogin يواصل البحث عن إصدار نشط أحدث.
       await signOut(auth);
@@ -812,13 +809,6 @@ onAuthStateChanged(auth, async user => {
 });
 
 // ========== AUTH FUNCTIONS ==========
-window.switchAuthTab = (tab) => {
-  document.querySelectorAll(".auth-tab").forEach((t,i)=>t.classList.toggle("active", (i===0&&tab==="login")||(i===1&&tab==="register")));
-  document.getElementById("loginForm").style.display    = tab==="login"    ? "block":"none";
-  document.getElementById("registerForm").style.display = tab==="register" ? "block":"none";
-  document.getElementById("authError").style.display = "none";
-};
-
 const INTERNAL_EMAIL_DOMAIN = "diwanfm.local";
 const SUPPORTED_ACCOUNT_ROLES = ["reporter","journalist","admin"];
 
@@ -870,7 +860,7 @@ async function migrateAccountData(oldUid, newUid){
 window.doLogin = async () => {
   const identifier = document.getElementById("loginName").value.trim();
   const pass = document.getElementById("loginPassword").value;
-  if(!identifier || !pass){ showAuthError("يرجى إدخال الاسم أو البريد الإلكتروني وكلمة السر"); return; }
+  if(!identifier || !pass){ showAuthError("يرجى إدخال الاسم وكلمة السر"); return; }
   const candidates = identifier.includes("@") ? [identifier.toLowerCase()] : candidateInternalEmailsForName(identifier);
   let lastError = null;
   for(const email of candidates){
@@ -878,9 +868,9 @@ window.doLogin = async () => {
       await signInWithEmailAndPassword(auth, email, pass);
       const signedUser = auth.currentUser;
       const profileSnap = signedUser ? await getDoc(doc(db,"users",signedUser.uid)) : null;
-      if(profileSnap?.exists() && profileSnap.data()?.accountStatus === "deleted"){
+      if(profileSnap?.exists() && ["deleted","disabled"].includes(profileSnap.data()?.accountStatus)){
         await signOut(auth);
-        lastError = {code:"auth/deleted-account"};
+        lastError = {code:"auth/disabled-account"};
         continue;
       }
       return;
@@ -888,125 +878,24 @@ window.doLogin = async () => {
       lastError = error;
     }
   }
-  showAuthError(lastError?.code === "auth/too-many-requests" ? "تم تجاوز عدد المحاولات. حاول لاحقاً أو تواصل مع الإدارة." : lastError?.code === "auth/deleted-account" ? "هذا الحساب مفسوخ ولا يوجد حساب نشط مطابق. أعد التسجيل بالاسم والدور الصحيح." : "الاسم أو البريد الإلكتروني أو كلمة السر غير صحيحة.");
-};
-
-window.doRegister = async () => {
-  const name = document.getElementById("regName").value.trim();
-  const pass = document.getElementById("regPassword").value;
-  const requestedRole = document.getElementById("regRole")?.value || "reporter";
-  const code = document.getElementById("regCode").value.trim().toLowerCase();
-  const roleFromCode = Object.keys(REGISTRATION_CODES).find(key => REGISTRATION_CODES[key] === code);
-  const role = requestedRole;
-  if(!name || !pass || !code){ showAuthError("يرجى تعبئة الاسم وكلمة السر وكود التسجيل"); return; }
-  if(pass.length < 6){ showAuthError("كلمة السر يجب أن تحتوي على 6 أحرف أو أرقام على الأقل"); return; }
-  if(!SUPPORTED_ACCOUNT_ROLES.includes(requestedRole)){ showAuthError("نوع الحساب غير صحيح."); return; }
-  if(!roleFromCode){ showAuthError("كود التسجيل غير صحيح. اطلب الكود المناسب من الإدارة."); return; }
-  if(roleFromCode !== requestedRole){ showAuthError(`الكود المُدخل خاص بدور «${getRoleLabel(roleFromCode)}» وليس «${getRoleLabel(requestedRole)}». اختر الدور الصحيح أو اطلب الكود المناسب من الإدارة.`); return; }
-  try {
-    isRegistering = true;
-    let existingReporter = null;
-    if(role === "reporter"){
-      const reporterMatches = await getDocs(query(collection(db,"reporters"), where("name","==",name)));
-      if(reporterMatches.empty){
-        isRegistering = false;
-        showAuthError("هذا الاسم غير موجود في قائمة المراسلين. اطلب من الإدارة إضافة بطاقة المراسل أولاً.");
-        return;
-      }
-      if(reporterMatches.size > 1){
-        isRegistering = false;
-        showAuthError("هذا الاسم موجود أكثر من مرة. يجب على الإدارة توحيد الأسماء أو إضافة معلومة تميّز المراسل.");
-        return;
-      }
-      existingReporter = reporterMatches.docs[0];
-    }
-    // منع إنشاء حساب نشط ثانٍ، مع الاحتفاظ بأحدث حساب مفسوخ لإعادة ربط بياناته.
-    let priorDeletedAccount = null;
-    try{
-      const existingUsers = await getDocs(query(collection(db,"users"), where("name","==",name)));
-      const sameRoleUsers = existingUsers.docs
-        .map(d=>({uid:d.id,...d.data()}))
-        .filter(u=>u.role === role);
-      const activeSameRole = sameRoleUsers.some(u=>u.accountStatus !== "deleted");
-      if(activeSameRole){
-        isRegistering = false;
-        showAuthError("يوجد حساب نشط بهذا الاسم والدور. استعمل الدخول أو اطلب من الإدارة فسخ الحساب أولاً.");
-        return;
-      }
-      priorDeletedAccount = sameRoleUsers
-        .filter(u=>u.accountStatus === "deleted")
-        .sort((a,b)=>(b.accountVersion||1)-(a.accountVersion||1) || (b.deletedAt?.seconds||0)-(a.deletedAt?.seconds||0))[0] || null;
-    }catch(userLookupError){
-      // إذا كانت القراءة محمية قبل تسجيل الدخول، نواصل التسجيل؛ قواعد Firestore تبقى المرجع النهائي.
-      console.warn("تعذر فحص الحسابات السابقة قبل التسجيل:", userLookupError);
-    }
-    let cred = null;
-    let email = "";
-    let accountVersion = 1;
-    for(let version=1; version<=20; version++){
-      email = internalEmailForName(name, role, version);
-      try{
-        cred = await createUserWithEmailAndPassword(auth, email, pass);
-        accountVersion = version;
-        break;
-      }catch(createError){
-        if(createError.code !== "auth/email-already-in-use") throw createError;
-      }
-    }
-    if(!cred) throw {code:"auth/account-version-limit"};
-    await updateProfile(cred.user, {displayName:name});
-    let reporterId = null;
-    if(role === "reporter") reporterId = existingReporter.id;
-    // إنشاء users أولاً يمنع ظهور حساب Authentication بلا إعداد عند تعذر تحديث بطاقة المراسل.
-    await setDoc(doc(db,"users",cred.user.uid), {
-      name, username:name, email, role, reporterId, accountVersion, accountStatus:"active", restoredFromUid:priorDeletedAccount?.uid || null, registrationCode:code, mustChangePassword:false, createdAt:serverTimestamp()
-    });
-    if(priorDeletedAccount?.uid){
-      try{
-        await migrateAccountData(priorDeletedAccount.uid, cred.user.uid);
-        await updateDoc(doc(db,"users",priorDeletedAccount.uid), {replacedByUid:cred.user.uid, dataMigratedTo:cred.user.uid, replacedAt:serverTimestamp()});
-      }catch(migrationError){
-        // لا نفشل التسجيل إذا كانت قواعد Firestore تمنع نقل بعض الوثائق؛ يبقى الربط موثقاً للحساب الجديد.
-        console.warn("تعذر نقل كل بيانات الحساب السابق:", migrationError);
-      }
-    }
-    if(role === "reporter"){
-      try{
-        await updateDoc(doc(db,"reporters",reporterId), {
-          linkedUserId:cred.user.uid, linkedEmail:email, updatedAt:serverTimestamp()
-        });
-      }catch(linkError){
-        console.warn("تم إنشاء الحساب، وتعذر تحديث رابط البطاقة:", linkError);
-      }
-    }
-    isRegistering = false;
-    await signOut(auth);
-    switchAuthTab("login");
-    document.getElementById("loginName").value = name;
-    document.getElementById("loginPassword").value = "";
-    showAuthError("✅ تم إنشاء الحساب. يمكنك الدخول الآن بالاسم وكلمة السر.");
-  } catch(e) {
-    isRegistering = false;
-    try{ if(auth.currentUser) await signOut(auth); }catch(signOutError){ console.warn("تعذر إنهاء جلسة التسجيل الفاشل", signOutError); }
-    const friendly = e.code === "auth/email-already-in-use"
-      ? "يوجد حساب نشط بهذا الاسم. استعمل الدخول أو اطلب من الإدارة فسخه قبل التسجيل من جديد."
-      : e.code === "auth/account-version-limit"
-        ? "تعذر إنشاء إصدار جديد للحساب. تواصل مع الإدارة."
-        : "حدث خطأ أثناء إنشاء الحساب: " + (e.code || e.message);
-    showAuthError(friendly);
-  }
+  showAuthError(lastError?.code === "auth/too-many-requests" ? "تم تجاوز عدد المحاولات. حاول لاحقاً أو تواصل مع الإدارة." : lastError?.code === "auth/disabled-account" ? "هذا الحساب موقوف أو مفسوخ حالياً. تواصل مع الإدارة." : "الاسم أو كلمة السر غير صحيحة.");
 };
 
 window.changePassword = async () => {
+  if(!auth.currentUser){ alert("يجب تسجيل الدخول أولاً."); return; }
+  const currentPass = prompt("اكتب كلمة السر الحالية:");
+  if(currentPass === null) return;
   const newPass = prompt("اكتب كلمة السر الجديدة (6 أحرف أو أرقام على الأقل):");
   if(newPass === null) return;
   if(newPass.length < 6){ alert("كلمة السر يجب أن تحتوي على 6 أحرف أو أرقام على الأقل."); return; }
   try {
+    const credential = EmailAuthProvider.credential(auth.currentUser.email, currentPass);
+    await reauthenticateWithCredential(auth.currentUser, credential);
     await updatePassword(auth.currentUser, newPass);
-    await updateDoc(doc(db,"users",auth.currentUser.uid), {mustChangePassword:false});
-    alert("✅ تم تغيير كلمة السر بنجاح.");
+    await updateDoc(doc(db,"users",auth.currentUser.uid), {mustChangePassword:false, passwordChangedAt:serverTimestamp()});
+    alert("✅ تم تغيير كلمة السر بنجاح. استعمل كلمة السر الجديدة في الدخول القادم.");
   } catch(e) {
-    alert("تعذر تغيير كلمة السر: " + (e.code || e.message));
+    alert(e.code === "auth/invalid-credential" || e.code === "auth/wrong-password" ? "كلمة السر الحالية غير صحيحة." : "تعذر تغيير كلمة السر: " + (e.code || e.message));
   }
 };
 
@@ -1351,9 +1240,10 @@ function isOwnerAccount(){
 }
 
 function canEvaluate(){
-  if(isOwnerAccount()) return false;
   const normalized = normalizeRole(currentRole || currentUserData?.role);
-  return normalized === "journalist" || normalized === "admin" || currentUserData?.canEvaluate === true;
+  if(normalized === "admin" || isOwnerAccount()) return true;
+  if(isApprovedEvaluatorName(currentUserData?.name || currentUserData?.username)) return true;
+  return JOURNALIST_ACCOUNTS_ENABLED && (normalized === "journalist" || currentUserData?.canEvaluate === true);
 }
 
 function createAnonymousJournalistLabels(evaluations){
@@ -1362,28 +1252,28 @@ function createAnonymousJournalistLabels(evaluations){
     .sort((a,b)=>String(a.evaluatorId || a.id || "").localeCompare(String(b.evaluatorId || b.id || "")))
     .forEach((evaluation,index)=>{
       const key = String(evaluation.evaluatorId || evaluation.id || `evaluation-${index}`);
-      if(!labels.has(key)) labels.set(key, `صحفي ${labels.size + 1}`);
+      if(!labels.has(key)) labels.set(key, `مقيّم ${labels.size + 1}`);
     });
   return labels;
 }
 
 function getAnonymousJournalistLabel(evaluation, labels, index=0){
   const key = String(evaluation?.evaluatorId || evaluation?.id || `evaluation-${index}`);
-  return labels?.get(key) || `صحفي ${index + 1}`;
+  return labels?.get(key) || `مقيّم ${index + 1}`;
 }
 
 function applyRoleUI(){
   const isAdmin = currentRole === "admin";
   const isReporter = currentRole === "reporter";
   document.getElementById("evaluateTabBtn").style.display = canEvaluate() ? "block" : "none";
-  document.getElementById("resultsTabBtn").textContent = isReporter ? "📈 تقييمي" : isAdmin ? "📊 تقييمات الصحفيين" : "📈 تقييماتي";
+  document.getElementById("resultsTabBtn").textContent = isReporter ? "📈 تقييمي" : isAdmin ? "📊 جميع التقييمات" : "📈 تقييماتي";
   document.getElementById("messagesTabBtn").style.display = (isReporter || isAdmin) ? "block" : "none";
   document.getElementById("adminTabBtn").style.display = isAdmin ? "block" : "none";
   document.getElementById("exportPdfBtn").style.display = isAdmin ? "flex" : "none";
   const mapAdminPanel = document.getElementById("mapAdminPanel");
   if(mapAdminPanel) mapAdminPanel.style.display = isAdmin ? "block" : "none";
   const statMyEvalsLabel = document.getElementById("statMyEvalsLabel");
-  if(statMyEvalsLabel) statMyEvalsLabel.textContent = isAdmin ? "إجمالي تقييمات الصحفيين" : "تقييماتي هذا الشهر";
+  if(statMyEvalsLabel) statMyEvalsLabel.textContent = isAdmin ? "إجمالي التقييمات" : "تقييماتي هذا الشهر";
   document.getElementById("homeSummaryTitle").textContent = isReporter ? "📋 آخر تقييماتي" : "🏆 أفضل المراسلين هذا الشهر";
   if(isReporter){ document.getElementById("messagesTitle").textContent = "💬 مراسلة الإدارة"; }
 }
@@ -1474,7 +1364,7 @@ document.getElementById("evalMonth").addEventListener("change",()=>{loadEvaluate
 
 window.selectReporter = async (id, name, alreadyEval) => {
   if(!canEvaluate()){
-    alert(isOwnerAccount() ? "حساب المالك مخصص للإدارة ولا يملك صلاحية التقييم. استخدم حسابك الصحفي الشخصي للتقييم." : "هذا الحساب لا يملك صلاحية التقييم.");
+    alert("هذا الحساب لا يملك صلاحية التقييم.");
     return;
   }
   selectedReporterId = id;
@@ -1588,7 +1478,7 @@ window.renderResults = async () => {
     const ownSnap = await getDocs(query(collection(db,"evaluations"),where("month","==",month),where("reporterId","==",currentUserData.reporterId)));
     const ownEvals = ownSnap.docs.map(d=>({id:d.id,...d.data()}));
     if(!ownEvals.length){
-      document.getElementById("resultsTable").innerHTML = `<div class="empty"><div class="empty-icon">📭</div><h3>لا يوجد تقييم لهذا الشهر بعد</h3><p style="font-size:.85rem;margin-top:6px">سيظهر تقييمك هنا بعد اعتماده من الصحفيين.</p></div>`;
+      document.getElementById("resultsTable").innerHTML = `<div class="empty"><div class="empty-icon">📭</div><h3>لا يوجد تقييم لهذا الشهر بعد</h3><p style="font-size:.85rem;margin-top:6px">سيظهر تقييمك هنا بعد اعتماده من الإدارة أو المقيّمين المعتمدين.</p></div>`;
     } else {
       const anonymousLabels = createAnonymousJournalistLabels(ownEvals);
       document.getElementById("resultsTable").innerHTML = ownEvals.map((e,index)=>`<div class="eval-list-item"><div class="eval-list-header"><strong>تقييم ${getAnonymousJournalistLabel(e,anonymousLabels,index)}</strong><span class="badge ${getBadgeClass(e.total)}">${e.total}/100</span></div><div class="detail-criteria">${CRITERIA.map(c=>`<div class="detail-crit"><div class="detail-crit-name">${c.name}</div><div class="detail-crit-score">${e.scores?.[c.id]||0}<span style="font-size:.7rem;color:var(--muted)">/10</span></div><div class="detail-crit-justify">${e.justifications?.[c.id]||"—"}</div></div>`).join("")}</div></div>`).join("");
@@ -1629,7 +1519,7 @@ window.renderResults = async () => {
         </tr>`).join("")}</tbody>
       </table>`;
   } else {
-    // ===== عرض الصحفي: تقييماته الشخصية فقط بدون تفاصيل =====
+    // ===== عرض المقيّم: تقييماته الشخصية فقط بدون تفاصيل =====
     const myEvalsSnap = await getDocs(query(collection(db,"evaluations"),where("month","==",month),where("evaluatorId","==",currentUser.uid)));
     const myEvals = myEvalsSnap.docs.map(d=>({id:d.id,...d.data()}));
     if(!myEvals.length){
@@ -1739,7 +1629,14 @@ window.showOwnEvalDetail = async (month) => {
 // ========== ADMIN PAGE ==========
 async function loadAdmin(){
   const reporters = await getReporters();
-  document.getElementById("joinCodeDisplay").value = "يتم تحديد الدور بالكود عند التسجيل";
+  const provisionSelect = document.getElementById("provisionAccountSelect");
+  if(provisionSelect){
+    const previousProvision = provisionSelect.value;
+    provisionSelect.innerHTML =
+      reporters.map(r=>`<option value="reporter:${r.id}">${r.name} — مراسل</option>`).join("") +
+      APPROVED_EVALUATOR_NAMES.map(name=>`<option value="journalist:${name}">${name} — مقيّم معتمد</option>`).join("");
+    if(previousProvision) provisionSelect.value = previousProvision;
+  }
   document.getElementById("reportersManageList").innerHTML = reporters.length
     ? reporters.map(r=>`
         <div class="reporter-item">
@@ -1749,7 +1646,7 @@ async function loadAdmin(){
     : `<div class="empty"><div class="empty-icon">👤</div><h3>لا يوجد مراسلون بعد</h3></div>`;
 
   const usersSnap = await getDocs(collection(db,"users"));
-  const users = usersSnap.docs.map(d=>({uid:d.id,...d.data()})).filter(u=>u.accountStatus !== "deleted");
+  const users = usersSnap.docs.map(d=>({uid:d.id,...d.data()})).filter(u=>!["deleted","disabled"].includes(u.accountStatus) && (normalizeRole(u.role) !== "journalist" || isJournalistAccountAllowed(u)));
   document.getElementById("usersList").innerHTML = users.map(u=>{
     const isOwnerAccount = (u.email || "").toLowerCase() === OWNER_EMAIL || u.protectedOwner === true;
     const isSelf = u.uid === currentUser?.uid;
@@ -1893,7 +1790,7 @@ window.exportAdminMonthlyEvaluationsPDF = async () => {
       const reporterAvg = reporterEvals.length ? (reporterEvals.reduce((sum,e)=>sum + Number(e.total||0),0)/reporterEvals.length).toFixed(1) : "—";
       const evaluationBlocks = reporterEvals.length ? reporterEvals.map((evaluation,evalIndex)=>`<div style="border:1px solid #cbd5e1;border-radius:10px;margin-bottom:14px;overflow:hidden;page-break-inside:avoid">
         <div style="background:#f0fdfa;border-bottom:1px solid #99e6db;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center">
-          <div><strong style="color:#0f766e">تقييم الصحفي: ${evaluation.evaluatorName || "صحفي غير مسمى"}</strong><div style="font-size:11px;color:#64748b;margin-top:4px">التقييم رقم ${evalIndex+1} — ${evaluation.evaluatorRole === "admin" ? "إدارة" : "صحفي"}</div></div>
+          <div><strong style="color:#0f766e">تقييم المقيّم: ${evaluation.evaluatorName || "مقيّم غير مسمى"}</strong><div style="font-size:11px;color:#64748b;margin-top:4px">التقييم رقم ${evalIndex+1} — ${evaluation.evaluatorRole === "admin" ? "إدارة" : "صحفي"}</div></div>
           <div style="font-size:18px;font-weight:900;color:#0d9488">${Number(evaluation.total||0).toFixed(1)}/100<div style="font-size:10px;color:#64748b;text-align:center">${evaluation.classification || getClass(Number(evaluation.total||0))}</div></div>
         </div>
         <table style="width:100%;border-collapse:collapse;font-size:11px;direction:rtl"><thead><tr style="background:#f8fafc"><th style="padding:8px;text-align:right;border-bottom:1px solid #e2e8f0">المعيار</th><th style="padding:8px;text-align:center;border-bottom:1px solid #e2e8f0">العلامة</th><th style="padding:8px;text-align:center;border-bottom:1px solid #e2e8f0">الوزن</th><th style="padding:8px;text-align:right;border-bottom:1px solid #e2e8f0">التعليل</th></tr></thead><tbody>${CRITERIA.map(c=>`<tr><td style="padding:8px;border-bottom:1px solid #eef2f7;font-weight:700">${c.name}</td><td style="padding:8px;text-align:center;border-bottom:1px solid #eef2f7;font-weight:900;color:#0f766e">${evaluation.scores?.[c.id] || 0}/10</td><td style="padding:8px;text-align:center;border-bottom:1px solid #eef2f7;color:#64748b">${c.weight}%</td><td style="padding:8px;border-bottom:1px solid #eef2f7;line-height:1.6">${evaluation.justifications?.[c.id] || "—"}</td></tr>`).join("")}</tbody></table>
@@ -1982,12 +1879,116 @@ window.deleteReporter = async (id) => {
             }
         };
 
-        window.copyJoinCode = () => {
-  const codes = `كود المراسل: ${REGISTRATION_CODES.reporter}
-كود الصحفي: ${REGISTRATION_CODES.journalist}
-كود الإدارة: ${REGISTRATION_CODES.admin}`;
-  navigator.clipboard.writeText(codes);
-  alert("تم نسخ أكواد التسجيل الثلاثة");
+        window.disableJournalistAccounts = async () => {
+            if(currentRole !== "admin"){ alert("هذه العملية خاصة بالإدارة."); return; }
+            if(!confirm("سيتم إيقاف جميع حسابات الصحفيين، باستثناء جيهان اللغماري ومهدي بن عمر. لن تُحذف التقييمات السابقة، ويمكن إعادة تفعيل الحسابات لاحقاً. هل تواصل؟")) return;
+            try{
+              const snap = await getDocs(collection(db,"users"));
+              const targets = snap.docs.filter(d=>{
+                const u=d.data();
+                return normalizeRole(u.role)==="journalist" && !isApprovedEvaluatorName(u.name || u.username) && !["deleted","disabled"].includes(u.accountStatus);
+              });
+              for(const d of targets){
+                await updateDoc(d.ref,{accountStatus:"disabled",disabledAt:serverTimestamp(),disabledBy:currentUser.uid,disabledReason:"journalist_accounts_paused"});
+              }
+              alert(`✅ تم إيقاف ${targets.length} حساب صحفي. بقي حسابا جيهان اللغماري ومهدي بن عمر مفعّلين.`);
+              await loadAdmin();
+            }catch(error){
+              console.error("disableJournalistAccounts",error);
+              alert("تعذر إيقاف الحسابات: " + (error.code || error.message));
+            }
+        };
+
+window.generateProvisionPassword = () => {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+  const values = new Uint32Array(10);
+  crypto.getRandomValues(values);
+  document.getElementById("provisionPassword").value = [...values].map(v=>chars[v % chars.length]).join("");
+};
+
+window.provisionAccount = async () => {
+  if(currentRole !== "admin"){ alert("هذه العملية خاصة بالإدارة."); return; }
+  const selection = document.getElementById("provisionAccountSelect")?.value || "";
+  const password = document.getElementById("provisionPassword")?.value.trim() || "";
+  const status = document.getElementById("provisionStatus");
+  const separator = selection.indexOf(":");
+  const role = selection.slice(0, separator);
+  const selectionValue = selection.slice(separator + 1);
+  if(!["reporter","journalist"].includes(role) || !selectionValue){ alert("اختر المراسل أو المقيّم أولاً."); return; }
+  if(password.length < 6){ alert("كلمة السر المؤقتة يجب أن تحتوي على 6 أحرف أو أرقام على الأقل."); return; }
+
+  let name = selectionValue;
+  let reporterId = null;
+  if(role === "reporter"){
+    const reporterSnap = await getDoc(doc(db,"reporters",selectionValue));
+    if(!reporterSnap.exists()){ alert("بطاقة المراسل غير موجودة."); return; }
+    name = normalizePersonName(reporterSnap.data().name);
+    reporterId = reporterSnap.id;
+  } else if(!isApprovedEvaluatorName(name)){
+    alert("هذا الاسم ليس من المقيّمين المعتمدين."); return;
+  }
+
+  if(!confirm(`سيتم إنشاء أو تجديد دخول «${name}» بكلمة السر المؤقتة المدخلة، وإيقاف دخوله القديم إن وجد. هل تواصل؟`)) return;
+  status.textContent = "جارٍ إنشاء الدخول...";
+
+  const secondaryApp = initializeApp(firebaseConfig, `provision-${Date.now()}`);
+  const secondaryAuth = getAuth(secondaryApp);
+  try{
+    let credential = null;
+    let email = "";
+    let accountVersion = 1;
+    for(let version=1; version<=20; version++){
+      email = internalEmailForName(name, role, version);
+      try{
+        credential = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+        accountVersion = version;
+        break;
+      }catch(createError){
+        if(createError.code !== "auth/email-already-in-use") throw createError;
+      }
+    }
+    if(!credential) throw new Error("تعذر إنشاء إصدار جديد للحساب.");
+
+    await updateProfile(credential.user, {displayName:name});
+    const newUid = credential.user.uid;
+
+    const existingSnap = await getDocs(query(collection(db,"users"), where("name","==",name)));
+    const previousAccounts = existingSnap.docs
+      .map(d=>({uid:d.id,...d.data()}))
+      .filter(u=>u.uid !== newUid && normalizeRole(u.role) === role && !["deleted","disabled"].includes(u.accountStatus));
+
+    await setDoc(doc(db,"users",newUid), {
+      name, username:name, email, role, reporterId, accountVersion,
+      accountStatus:"active", mustChangePassword:true,
+      provisionedBy:currentUser.uid, provisionedByName:currentUserData?.name || currentUser.email,
+      createdAt:serverTimestamp()
+    });
+
+    for(const previous of previousAccounts){
+      try{ await migrateAccountData(previous.uid, newUid); }catch(migrationError){ console.warn("تعذر نقل بعض بيانات الحساب السابق", migrationError); }
+      await updateDoc(doc(db,"users",previous.uid), {
+        accountStatus:"disabled", disabledAt:serverTimestamp(), disabledBy:currentUser.uid,
+        disabledReason:"login_replaced_by_admin", replacedByUid:newUid
+      });
+    }
+
+    if(reporterId){
+      await updateDoc(doc(db,"reporters",reporterId), {
+        linkedUserId:newUid, linkedEmail:email, updatedAt:serverTimestamp()
+      });
+    }
+
+    await signOut(secondaryAuth);
+    status.textContent = `✅ أصبح دخول ${name} جاهزاً. أعطه اسمه وكلمة السر المؤقتة على الخاص، واطلب منه تغييرها بعد أول دخول.`;
+    document.getElementById("provisionPassword").value = "";
+    await loadAdmin();
+  }catch(error){
+    console.error("provisionAccount", error);
+    status.textContent = "تعذر إنشاء الدخول: " + (error.code || error.message || "خطأ غير معروف") + ". إذا ظهر permission-denied، يجب تعديل قواعد Firestore للسماح للإدارة بإنشاء ملفات المستخدمين وتجديد دخولهم.";
+  }finally{
+    try{ await signOut(secondaryAuth); }catch(_error){}
+    try{ await deleteApp(secondaryApp); }catch(_error){}
+  }
 };
 
 // ========== HELPERS ==========
@@ -1996,7 +1997,7 @@ async function getReporters(){
     const ownSnap = await getDoc(doc(db,"reporters",currentUserData.reporterId));
     return ownSnap.exists() ? [{id:ownSnap.id,...ownSnap.data()}] : [];
   }
-  if(currentRole !== "admin" && currentRole !== "journalist") return [];
+  if(currentRole !== "admin" && !canEvaluate()) return [];
   const snap = await getDocs(collection(db,"reporters"));
   return snap.docs.map(d=>({id:d.id,...d.data()}));
 }
@@ -2295,7 +2296,7 @@ window.exportPDF = async () => {
       <div style="font-size:30px;font-weight:900;margin-bottom:8px">التقرير الشهري الشامل</div>
       <div style="font-size:16px;opacity:0.9;margin-bottom:4px">${monthLabel}</div>
       <div style="margin-top:16px;display:flex;justify-content:center;gap:30px;font-size:0.88em;opacity:0.85">
-        <span>📋 ${journalists.length} صحفي مقيّم</span>
+        <span>📋 ${journalists.length} مقيّم</span>
         <span>🎙️ ${sortedReporters.length} مراسل</span>
         <span>📊 ${evals.length} تقييم إجمالي</span>
       </div>
@@ -2307,7 +2308,7 @@ window.exportPDF = async () => {
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:12px 18px;background:linear-gradient(135deg,#f0fdfa,#d1fae5);border-radius:10px;border-right:4px solid #0d9488">
         <div style="font-size:1.5em">✍️</div>
         <div>
-          <div style="font-size:16px;font-weight:900;color:#0d9488">القسم الأول: تقييمات الصحفيين</div>
+          <div style="font-size:16px;font-weight:900;color:#0d9488">القسم الأول: تقييمات المقيّمين</div>
           <div style="font-size:0.82em;color:#64748b;margin-top:2px">تفاصيل كل تقييم مع الملاحظات والمبررات لكل مراسل</div>
         </div>
       </div>
@@ -2318,7 +2319,7 @@ window.exportPDF = async () => {
         <div style="font-size:1.5em">🏆</div>
         <div>
           <div style="font-size:16px;font-weight:900;color:#1d4ed8">القسم الثاني: النتائج النهائية المجمعة</div>
-          <div style="font-size:0.82em;color:#64748b;margin-top:2px">متوسط نتائج جميع الصحفيين — مرتبة تنازلياً</div>
+          <div style="font-size:0.82em;color:#64748b;margin-top:2px">متوسط نتائج جميع المقيّمين — مرتبة تنازلياً</div>
         </div>
       </div>
 
